@@ -12,6 +12,7 @@ DECLARE
   v_fee NUMBER;
   v_old_qty NUMBER;
 BEGIN
+  EXECUTE IMMEDIATE 'ALTER TRIGGER trg_appointment_rule2 DISABLE';
   DBMS_RANDOM.SEED(v_seed);
 
   DELETE FROM appointment_medicines;
@@ -161,6 +162,7 @@ BEGIN
   END LOOP;
 
   COMMIT;
+  EXECUTE IMMEDIATE 'ALTER TRIGGER trg_appointment_rule2 ENABLE';
   DBMS_OUTPUT.PUT_LINE('Generator complete');
 END;
 /
