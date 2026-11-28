@@ -132,6 +132,31 @@ BEGIN
     END;
   END LOOP;
 
+  <<fill_exact_count>>
+  LOOP
+    SELECT COUNT(*) INTO v_appt FROM appointments;
+    EXIT WHEN v_appt>=61100;
+    v_patient := 1+MOD(TRUNC(DBMS_RANDOM.VALUE(0,1555)),1555);
+    v_doctor := 1+MOD(TRUNC(DBMS_RANDOM.VALUE(0,100)),100);
+    v_month := 1+MOD(TRUNC(DBMS_RANDOM.VALUE(0,12)),12);
+    v_day := 1+MOD(TRUNC(DBMS_RANDOM.VALUE(0,28)),28);
+    v_slot := 1+MOD(TRUNC(DBMS_RANDOM.VALUE(0,100)),100);
+    v_fee := 300+MOD(v_doctor*73,501);
+    BEGIN
+      SELECT NVL(MAX(appointment_id),0)+1 INTO v_appt FROM appointments;
+      INSERT INTO appointments(
+        appointment_id,patient_id,doctor_id,visit_date,slot_no,
+        fee,diagnosis,status,appointment_type
+      ) VALUES (
+        v_appt,v_patient,v_doctor,
+        TO_DATE(v_day||'-'||v_month||'-2025','DD-MM-YYYY'),
+        v_slot,v_fee,'Fill for exact 61100 rows','ACTIVE','NEW'
+      );
+    EXCEPTION
+      WHEN DUP_VAL_ON_INDEX THEN NULL;
+    END;
+  END LOOP fill_exact_count;
+
   FOR i IN 1..30000 LOOP
     BEGIN
       SELECT appointment_id
