@@ -1,0 +1,54 @@
+SET SQLPROMPT "_USER> "
+SET TIMING ON
+SET AUTOTRACE OFF
+
+BEGIN
+  DBMS_STATS.GATHER_SCHEMA_STATS(
+    ownname=>'ECED2D2611',
+    estimate_percent=>DBMS_STATS.AUTO_SAMPLE_SIZE,
+    cascade=>TRUE
+  );
+END;
+/
+
+EXPLAIN PLAN FOR
+SELECT * FROM appointments WHERE patient_id=320;
+SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY);
+
+EXPLAIN PLAN FOR
+SELECT * FROM appointments
+WHERE visit_date>=DATE '2025-04-01'
+  AND visit_date<DATE '2025-05-01';
+SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY);
+
+EXPLAIN PLAN FOR
+SELECT patient_id,SUM(fee) total_fee
+FROM appointments
+WHERE visit_date>=DATE '2025-01-01'
+  AND visit_date<DATE '2026-01-01'
+  AND status='ACTIVE'
+GROUP BY patient_id
+ORDER BY SUM(fee) DESC
+FETCH FIRST 10 ROWS ONLY;
+SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY);
+
+CREATE INDEX idx_appt_patient ON appointments(patient_id);
+CREATE INDEX idx_appt_visit_status ON appointments(visit_date,status);
+
+BEGIN
+  DBMS_STATS.GATHER_SCHEMA_STATS(
+    ownname=>'ECED2D2611',
+    estimate_percent=>DBMS_STATS.AUTO_SAMPLE_SIZE,
+    cascade=>TRUE
+  );
+END;
+/
+
+EXPLAIN PLAN FOR
+SELECT * FROM appointments WHERE patient_id=320;
+SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY);
+
+EXPLAIN PLAN FOR
+SELECT * FROM appointments
+WHERE EXTRACT(MONTH FROM visit_date)=4;
+SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY);

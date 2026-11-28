@@ -1,0 +1,39 @@
+P3.1 and P3.2 — run in two SQL*Plus sessions
+
+Session A:
+SELECT SYSTIMESTAMP FROM dual;
+EXEC reset_item_p3;
+SELECT SYSTIMESTAMP FROM dual;
+EXEC naive_doctor_booking(1555,32,DATE '2026-09-01');
+
+Session B (start within 10 seconds):
+SELECT SYSTIMESTAMP FROM dual;
+EXEC naive_doctor_booking(1554,32,DATE '2026-09-02');
+
+Locked repeat:
+Session A: EXEC reset_item_p3;
+Session B: wait until A starts.
+EXEC lock_doctor_booking(...);
+
+Atomic repeat:
+DECLARE s VARCHAR2(20); BEGIN reset_item_p3;
+atomic_doctor_booking(1555,32,DATE '2026-10-01',s); END;
+
+P3.3 SERIALIZABLE:
+SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
+EXEC serializable_doctor_booking(...);
+Repeat from both sessions. The procedure retries ORA-08177 up to three times.
+
+P3.4 Deadlock:
+Session A:
+UPDATE doctors SET available_qty=available_qty-1 WHERE doctor_id=32;
+Session B:
+UPDATE doctors SET available_qty=available_qty-1 WHERE doctor_id=31;
+Session A:
+UPDATE doctors SET available_qty=available_qty-1 WHERE doctor_id=31;
+Session B:
+UPDATE doctors SET available_qty=available_qty-1 WHERE doctor_id=32;
+One statement receives ORA-00060 and Oracle rolls back that statement.
+
+Fixed order:
+Session A and B each update doctor 31 then doctor 32.
